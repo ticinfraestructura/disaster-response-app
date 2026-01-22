@@ -1,0 +1,56 @@
+═══════════════════════════════════════════════════════════
+  SOLUCIÓN RÁPIDA - Políticas de Windows Bloqueando Comandos
+═══════════════════════════════════════════════════════════
+
+PROBLEMA: Windows está bloqueando la ejecución de comandos
+
+SOLUCIÓN MÁS FÁCIL: Usar CMD en lugar de PowerShell
+─────────────────────────────────────────────────────
+
+1. Presiona Windows + R
+2. Escribe: cmd
+3. Presiona Enter
+4. Ejecuta estos comandos:
+
+   cd c:\Cursor\disaster-response-app\client
+   npm run dev
+
+─────────────────────────────────────────────────────
+
+SOLUCIÓN ALTERNATIVA: Cambiar Política de PowerShell
+─────────────────────────────────────────────────────
+
+1. Abre PowerShell como ADMINISTRADOR:
+   - Windows + X
+   - Selecciona "Terminal (Administrador)"
+
+2. Ejecuta este comando:
+   Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+
+3. Cuando pregunte, escribe: Y
+
+4. Ahora ejecuta:
+   cd c:\Cursor\disaster-response-app\client
+   npm run dev
+
+─────────────────────────────────────────────────────
+
+SOLUCIÓN CON SCRIPT: Usar el archivo .bat
+─────────────────────────────────────────────────────
+
+1. Ve a: c:\Cursor\disaster-response-app
+2. Doble clic en: iniciar-frontend-cmd.bat
+3. Si aparece error, clic derecho -> "Ejecutar como administrador"
+
+─────────────────────────────────────────────────────
+
+VERIFICAR QUE NODE.JS FUNCIONA
+─────────────────────────────────────────────────────
+
+En CMD o PowerShell, ejecuta:
+   node --version
+   npm --version
+
+Si no funcionan, Node.js no está instalado o no está en el PATH.
+
+═══════════════════════════════════════════════════════════

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instalar App - Sistema de Emergencias</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+      color: #333;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .header h1 {
+      color: #667eea;
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+    .header p {
+      color: #666;
+      font-size: 16px;
+    }
+    .device-section {
+      background: #f8f9fa;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      border-left: 4px solid #667eea;
+    }
+    .device-section h2 {
+      color: #667eea;
+      font-size: 20px;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .device-section ol {
+      margin-left: 20px;
+    }
+    .device-section li {
+      margin-bottom: 10px;
+      line-height: 1.6;
+    }
+    .benefits {
+      background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 20px;
+    }
+    .benefits h3 {
+      color: #d35400;
+      margin-bottom: 15px;
+    }
+    .benefits ul {
+      list-style: none;
+    }
+    .benefits li {
+      padding: 8px 0;
+      padding-left: 25px;
+      position: relative;
+    }
+    .benefits li:before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: #27ae60;
+      font-weight: bold;
+      font-size: 18px;
+    }
+    .btn {
+      display: inline-block;
+      background: #667eea;
+      color: white;
+      padding: 15px 30px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: bold;
+      margin-top: 20px;
+      text-align: center;
+      transition: transform 0.2s;
+    }
+    .btn:hover {
+      transform: scale(1.05);
+    }
+    .emoji {
+      font-size: 32px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="emoji">📱</div>
+      <h1>Instalar App</h1>
+      <p>Sistema de Gestión de Emergencias</p>
+    </div>
+
+    <!-- Android Chrome -->
+    <div class="device-section">
+      <h2>
+        <span class="emoji" style="font-size: 24px;">🤖</span>
+        Android (Chrome, Edge, Samsung)
+      </h2>
+      <ol>
+        <li><strong>Toca el menú ⋮</strong> (3 puntos verticales arriba a la derecha)</li>
+        <li>Selecciona <strong>"Instalar app"</strong> o <strong>"Añadir a pantalla de inicio"</strong></li>
+        <li>Toca <strong>"Instalar"</strong> en el diálogo que aparece</li>
+        <li>¡Listo! El icono aparecerá en tu pantalla de inicio 🎉</li>
+      </ol>
+    </div>
+
+    <!-- iPhone Safari -->
+    <div class="device-section">
+      <h2>
+        <span class="emoji" style="font-size: 24px;">🍎</span>
+        iPhone / iPad (Safari)
+      </h2>
+      <ol>
+        <li><strong>Toca el botón Compartir 📤</strong> (en la barra inferior, centro)</li>
+        <li>Desplázate hacia abajo y selecciona <strong>"Añadir a pantalla de inicio"</strong></li>
+        <li>Edita el nombre si quieres y toca <strong>"Añadir"</strong> (arriba derecha)</li>
+        <li>¡Listo! El icono aparecerá en tu pantalla de inicio 🎉</li>
+      </ol>
+      <p style="margin-top: 10px; color: #e67e22; font-size: 14px;">
+        <strong>Nota:</strong> En iOS debes usar Safari para instalar la app. Otros navegadores no soportan instalación.
+      </p>
+    </div>
+
+    <!-- Desktop -->
+    <div class="device-section">
+      <h2>
+        <span class="emoji" style="font-size: 24px;">💻</span>
+        Escritorio (Windows, Mac, Linux)
+      </h2>
+      <ol>
+        <li>Busca el icono <strong>⊕</strong> o <strong>⬇️</strong> en la barra de dirección (junto a la URL)</li>
+        <li>O abre el menú del navegador (⋮ o ☰) y busca <strong>"Instalar app"</strong></li>
+        <li>Haz clic en <strong>"Instalar"</strong></li>
+        <li>¡Listo! La app se abrirá en una ventana independiente 🎉</li>
+      </ol>
+    </div>
+
+    <!-- Beneficios -->
+    <div class="benefits">
+      <h3>⭐ ¿Por qué instalar la app?</h3>
+      <ul>
+        <li>Acceso rápido desde tu pantalla de inicio</li>
+        <li>Funciona sin conexión a internet (modo offline)</li>
+        <li>Carga más rápido que el sitio web</li>
+        <li>Experiencia de aplicación nativa</li>
+        <li>Ocupa muy poco espacio en tu dispositivo</li>
+        <li>Actualizaciones automáticas</li>
+        <li>Notificaciones en tiempo real (próximamente)</li>
+      </ul>
+    </div>
+
+    <div style="text-align: center;">
+      <a href="/" class="btn">Volver a la App</a>
+    </div>
+
+    <div style="text-align: center; margin-top: 30px; color: #999; font-size: 14px;">
+      <p>¿Necesitas ayuda? Contacta al administrador del sistema</p>
+    </div>
+  </div>
+
+  <script>
+    // Detectar dispositivo y resaltar la sección apropiada
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    const isAndroid = /Android/.test(navigator.userAgent);
+    
+    document.addEventListener('DOMContentLoaded', () => {
+      const sections = document.querySelectorAll('.device-section');
+      
+      sections.forEach((section, index) => {
+        if ((index === 0 && isAndroid) || (index === 1 && isIOS) || (index === 2 && !isAndroid && !isIOS)) {
+          section.style.borderLeft = '4px solid #27ae60';
+          section.style.boxShadow = '0 4px 12px rgba(39, 174, 96, 0.2)';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

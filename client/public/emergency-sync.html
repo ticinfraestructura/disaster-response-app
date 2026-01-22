@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚨 Sincronización de Emergencia</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            max-width: 600px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            margin: 10px 0;
+        }
+        button:hover {
+            background: #2563eb;
+        }
+        button:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+        .success {
+            background: #10b981;
+        }
+        .danger {
+            background: #ef4444;
+        }
+        .warning {
+            background: #f59e0b;
+        }
+        pre {
+            background: #1f2937;
+            color: #10b981;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-size: 12px;
+        }
+        .operation {
+            background: #f3f4f6;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            border-left: 4px solid #3b82f6;
+        }
+        .status {
+            font-weight: bold;
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: inline-block;
+            margin: 5px 0;
+        }
+        .pending { background: #fef3c7; color: #92400e; }
+        .failed { background: #fee2e2; color: #991b1b; }
+        .completed { background: #d1fae5; color: #065f46; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🚨 Sincronización de Emergencia</h1>
+        <p>Use esta página si tus cambios no se sincronizan automáticamente.</p>
+    </div>
+
+    <div class="card">
+        <h2>📊 Estado</h2>
+        <div id="status">Cargando...</div>
+    </div>
+
+    <div class="card">
+        <h2>⚡ Acciones</h2>
+        <button onclick="loadOperations()">🔄 Recargar Estado</button>
+        <button onclick="forceSyncAll()" class="success">✅ Forzar Sincronización AHORA</button>
+        <button onclick="exportBackup()" class="warning">💾 Exportar Backup</button>
+        <button onclick="clearAll()" class="danger">🗑️ Limpiar Todo (CUIDADO)</button>
+    </div>
+
+    <div class="card">
+        <h2>📋 Operaciones Pendientes</h2>
+        <div id="operations"></div>
+    </div>
+
+    <div class="card">
+        <h2>📝 Log</h2>
+        <pre id="log"></pre>
+    </div>
+
+    <script>
+        let operations = [];
+        
+        function log(message) {
+            const logEl = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            logEl.textContent += `[${timestamp}] ${message}\n`;
+            logEl.scrollTop = logEl.scrollHeight;
+            console.log(message);
+        }
+
+        async function loadOperations() {
+            try {
+                log('📦 Abriendo base de datos...');
+                const db = await openDB();
+                const tx = db.transaction('pending-operations', 'readonly');
+                const store = tx.objectStore('pending-operations');
+                
+                const getAllRequest = store.getAll();
+                const allOps = await new Promise((resolve, reject) => {
+                    getAllRequest.onsuccess = () => resolve(getAllRequest.result || []);
+                    getAllRequest.onerror = () => reject(getAllRequest.error);
+                });
+                
+                operations = Array.isArray(allOps) ? allOps : [];
+                
+                const pending = operations.filter(op => op.status === 'pending');
+                const failed = operations.filter(op => op.status === 'failed');
+                const completed = operations.filter(op => op.status === 'completed');
+                
+                document.getElementById('status').innerHTML = `
+                    <span class="status pending">⏳ ${pending.length} Pendientes</span>
+                    <span class="status failed">❌ ${failed.length} Fallidas</span>
+                    <span class="status completed">✅ ${completed.length} Completadas</span>
+                `;
+                
+                const opsHtml = operations.map(op => `
+                    <div class="operation">
+                        <strong>${op.method} ${op.endpoint}</strong><br>
+                        <span class="status ${op.status}">${op.status}</span><br>
+                        <small>ID: ${op.id} | Timestamp: ${new Date(op.timestamp).toLocaleString()}</small><br>
+                        ${op.error ? `<div style="color: #dc2626; margin-top: 5px;">Error: ${op.error}</div>` : ''}
+                    </div>
+                `).join('');
+                
+                document.getElementById('operations').innerHTML = opsHtml || '<p>No hay operaciones</p>';
+                
+                log(`✅ Cargadas ${operations.length} operaciones`);
+            } catch (error) {
+                log(`❌ Error cargando operaciones: ${error.message}`);
+            }
+        }
+
+        function openDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open('sync-queue-db', 1);
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        async function forceSyncAll() {
+            try {
+                log('🚀 Iniciando sincronización forzada...');
+                const db = await openDB();
+                const tx = db.transaction('pending-operations', 'readonly');
+                const store = tx.objectStore('pending-operations');
+                
+                const getAllRequest = store.getAll();
+                const allOps = await new Promise((resolve, reject) => {
+                    getAllRequest.onsuccess = () => resolve(getAllRequest.result || []);
+                    getAllRequest.onerror = () => reject(getAllRequest.error);
+                });
+                
+                if (!Array.isArray(allOps)) {
+                    throw new Error('La base de datos no devolvió un array válido');
+                }
+                
+                const pending = allOps.filter(op => op.status === 'pending' || op.status === 'failed');
+                
+                if (pending.length === 0) {
+                    log('✅ No hay operaciones para sincronizar');
+                    alert('No hay operaciones pendientes');
+                    return;
+                }
+                
+                log(`📤 Sincronizando ${pending.length} operaciones...`);
+                
+                let success = 0;
+                let failed = 0;
+                
+                for (const op of pending) {
+                    try {
+                        log(`🔄 Sincronizando: ${op.method} ${op.endpoint}`);
+                        
+                        const token = localStorage.getItem('token');
+                        const cleanData = op.data ? {...op.data} : undefined;
+                        
+                        if (cleanData) {
+                            delete cleanData._id;
+                            delete cleanData._offline;
+                            delete cleanData._pendingSync;
+                        }
+                        
+                        const url = `${window.location.origin}/api${op.endpoint}`;
+                        
+                        const response = await fetch(url, {
+                            method: op.method,
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': token ? `Bearer ${token}` : ''
+                            },
+                            body: cleanData ? JSON.stringify(cleanData) : undefined
+                        });
+                        
+                        if (!response.ok) {
+                            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                        }
+                        
+                        const result = await response.json();
+                        
+                        // Marcar como completada
+                        const updateTx = db.transaction('pending-operations', 'readwrite');
+                        const updateStore = updateTx.objectStore('pending-operations');
+                        op.status = 'completed';
+                        
+                        const putRequest = updateStore.put(op);
+                        await new Promise((resolve, reject) => {
+                            putRequest.onsuccess = () => resolve();
+                            putRequest.onerror = () => reject(putRequest.error);
+                        });
+                        
+                        log(`✅ Sincronizada operación ${op.id}`);
+                        success++;
+                        
+                    } catch (error) {
+                        log(`❌ Error en operación ${op.id}: ${error.message}`);
+                        failed++;
+                        
+                        // Marcar como fallida
+                        const updateTx = db.transaction('pending-operations', 'readwrite');
+                        const updateStore = updateTx.objectStore('pending-operations');
+                        op.status = 'failed';
+                        op.error = error.message;
+                        op.retries = (op.retries || 0) + 1;
+                        
+                        const putRequest = updateStore.put(op);
+                        await new Promise((resolve, reject) => {
+                            putRequest.onsuccess = () => resolve();
+                            putRequest.onerror = () => reject(putRequest.error);
+                        });
+                    }
+                }
+                
+                log(`\n📊 Resultado: ${success} exitosas, ${failed} fallidas`);
+                alert(`✅ Sincronización completa!\n${success} exitosas\n${failed} fallidas`);
+                
+                await loadOperations();
+                
+            } catch (error) {
+                log(`❌ Error fatal: ${error.message}`);
+                alert(`Error: ${error.message}`);
+            }
+        }
+
+        async function exportBackup() {
+            try {
+                const data = {
+                    timestamp: new Date().toISOString(),
+                    operations: operations
+                };
+                
+                const json = JSON.stringify(data, null, 2);
+                const blob = new Blob([json], {type: 'application/json'});
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `backup-${Date.now()}.json`;
+                a.click();
+                
+                log('💾 Backup exportado');
+                alert('✅ Backup descargado');
+            } catch (error) {
+                log(`❌ Error exportando: ${error.message}`);
+            }
+        }
+
+        async function clearAll() {
+            if (!confirm('⚠️ ¿Eliminar TODAS las operaciones? Esto NO se puede deshacer.')) {
+                return;
+            }
+            
+            try {
+                const db = await openDB();
+                const tx = db.transaction('pending-operations', 'readwrite');
+                const store = tx.objectStore('pending-operations');
+                
+                const clearRequest = store.clear();
+                await new Promise((resolve, reject) => {
+                    clearRequest.onsuccess = () => resolve();
+                    clearRequest.onerror = () => reject(clearRequest.error);
+                });
+                
+                log('🗑️ Todas las operaciones eliminadas');
+                alert('✅ Todo limpiado');
+                await loadOperations();
+            } catch (error) {
+                log(`❌ Error limpiando: ${error.message}`);
+            }
+        }
+
+        // Cargar al iniciar
+        loadOperations();
+        log('🚀 Página de emergencia lista');
+    </script>
+</body>
+</html>

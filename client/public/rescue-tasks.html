@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🆘 Rescate de Tareas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #1f2937;
+            margin-bottom: 8px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            color: #6b7280;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 16px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin: 10px 0;
+            transition: all 0.2s;
+        }
+        
+        button:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-success {
+            background: #10b981;
+        }
+        
+        .btn-success:hover {
+            background: #059669;
+        }
+        
+        .btn-danger {
+            background: #ef4444;
+        }
+        
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+        
+        .btn-warning {
+            background: #f59e0b;
+        }
+        
+        .btn-warning:hover {
+            background: #d97706;
+        }
+        
+        .status {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+        }
+        
+        .status-info {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .status-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .task-item {
+            background: #f9fafb;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .task-title {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+        
+        .task-details {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 4px;
+        }
+        
+        .task-status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+        
+        .pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .synced {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .failed {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .log {
+            background: #1f2937;
+            color: #10b981;
+            padding: 16px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        
+        .empty {
+            text-align: center;
+            color: #9ca3af;
+            padding: 32px;
+            font-size: 16px;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f4f6;
+            border-top: 4px solid #3b82f6;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>🆘 Rescate de Tareas</h1>
+            <p class="subtitle">Recupera las tareas creadas sin conexión</p>
+            
+            <div id="status" class="status status-info">
+                🔍 Buscando tareas guardadas...
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 style="margin-bottom: 16px;">⚡ Acciones</h2>
+            <button onclick="loadTasks()" id="btnReload">
+                🔄 Buscar Tareas Guardadas
+            </button>
+            <button onclick="syncAll()" id="btnSync" class="btn-success">
+                ✅ SINCRONIZAR TODAS AHORA
+            </button>
+            <button onclick="exportTasks()" id="btnExport" class="btn-warning">
+                💾 Exportar Backup JSON
+            </button>
+            <button onclick="clearTasks()" id="btnClear" class="btn-danger">
+                🗑️ Limpiar Tareas Sincronizadas
+            </button>
+        </div>
+
+        <div class="card">
+            <h2 style="margin-bottom: 16px;">📝 Tareas Encontradas (<span id="taskCount">0</span>)</h2>
+            <div id="tasksList"></div>
+        </div>
+
+        <div class="card">
+            <h2 style="margin-bottom: 16px;">📋 Log de Operaciones</h2>
+            <div id="log" class="log"></div>
+        </div>
+    </div>
+
+    <script>
+        let allTasks = [];
+        
+        function log(message, type = 'info') {
+            const logEl = document.getElementById('log');
+            const time = new Date().toLocaleTimeString();
+            const emoji = type === 'error' ? '❌' : type === 'success' ? '✅' : '📝';
+            logEl.textContent += `[${time}] ${emoji} ${message}\n`;
+            logEl.scrollTop = logEl.scrollHeight;
+            console.log(message);
+        }
+
+        function updateStatus(message, type = 'info') {
+            const statusEl = document.getElementById('status');
+            statusEl.className = `status status-${type}`;
+            statusEl.textContent = message;
+        }
+
+        async function openDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open('sync-queue-db', 1);
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        async function loadTasks() {
+            try {
+                log('🔍 Abriendo base de datos local...');
+                const db = await openDB();
+                
+                const tx = db.transaction('pending-operations', 'readonly');
+                const store = tx.objectStore('pending-operations');
+                
+                const getAllRequest = store.getAll();
+                const operations = await new Promise((resolve, reject) => {
+                    getAllRequest.onsuccess = () => resolve(getAllRequest.result || []);
+                    getAllRequest.onerror = () => reject(getAllRequest.error);
+                });
+                
+                log(`📦 Encontradas ${operations.length} operaciones totales`);
+                
+                // Filtrar solo tareas
+                allTasks = operations.filter(op => 
+                    op.endpoint && op.endpoint.includes('/tasks') && op.method === 'POST'
+                );
+                
+                log(`📝 Filtradas ${allTasks.length} tareas pendientes`);
+                
+                document.getElementById('taskCount').textContent = allTasks.length;
+                
+                if (allTasks.length === 0) {
+                    document.getElementById('tasksList').innerHTML = 
+                        '<div class="empty">No se encontraron tareas pendientes de sincronizar</div>';
+                    updateStatus('✅ No hay tareas pendientes', 'success');
+                    return;
+                }
+                
+                // Mostrar tareas
+                const tasksHTML = allTasks.map((task, index) => `
+                    <div class="task-item">
+                        <div class="task-title">${index + 1}. ${task.data?.title || 'Sin título'}</div>
+                        <div class="task-details">
+                            <strong>Tipo:</strong> ${task.data?.type || 'N/A'} | 
+                            <strong>Prioridad:</strong> ${task.data?.priority || 'N/A'}
+                        </div>
+                        <div class="task-details">
+                            <strong>Ubicación:</strong> ${task.data?.location || 'N/A'}
+                        </div>
+                        <div class="task-details">
+                            <strong>Creada:</strong> ${new Date(task.timestamp).toLocaleString()}
+                        </div>
+                        <span class="task-status ${task.status}">${task.status}</span>
+                    </div>
+                `).join('');
+                
+                document.getElementById('tasksList').innerHTML = tasksHTML;
+                updateStatus(`🎯 ${allTasks.length} tareas listas para sincronizar`, 'info');
+                
+            } catch (error) {
+                log(`❌ Error cargando tareas: ${error.message}`, 'error');
+                updateStatus('❌ Error al cargar tareas', 'error');
+            }
+        }
+
+        async function syncAll() {
+            const token = localStorage.getItem('token');
+            
+            if (!token) {
+                alert('⚠️ Debes estar logueado. Abre la app principal y haz login primero.');
+                log('❌ No hay token de autenticación', 'error');
+                return;
+            }
+            
+            if (allTasks.length === 0) {
+                alert('No hay tareas para sincronizar');
+                return;
+            }
+            
+            const btnSync = document.getElementById('btnSync');
+            btnSync.disabled = true;
+            btnSync.textContent = '🔄 Sincronizando...';
+            
+            try {
+                log(`🚀 Iniciando sincronización de ${allTasks.length} tareas...`);
+                updateStatus('🔄 Sincronizando tareas...', 'info');
+                
+                let success = 0;
+                let failed = 0;
+                
+                for (let i = 0; i < allTasks.length; i++) {
+                    const task = allTasks[i];
+                    
+                    try {
+                        log(`📤 [${i+1}/${allTasks.length}] Sincronizando: ${task.data?.title}`);
+                        
+                        const cleanData = {...task.data};
+                        delete cleanData._id;
+                        delete cleanData._offline;
+                        delete cleanData._pendingSync;
+                        
+                        const response = await fetch(`${window.location.origin}/api/tasks`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${token}`
+                            },
+                            body: JSON.stringify(cleanData)
+                        });
+                        
+                        if (!response.ok) {
+                            const errorText = await response.text();
+                            throw new Error(`HTTP ${response.status}: ${errorText}`);
+                        }
+                        
+                        const result = await response.json();
+                        log(`✅ Tarea sincronizada: ${result.title} (ID: ${result._id})`, 'success');
+                        
+                        // Marcar como completada
+                        const db = await openDB();
+                        const tx = db.transaction('pending-operations', 'readwrite');
+                        const store = tx.objectStore('pending-operations');
+                        task.status = 'completed';
+                        
+                        const putRequest = store.put(task);
+                        await new Promise((resolve, reject) => {
+                            putRequest.onsuccess = () => resolve();
+                            putRequest.onerror = () => reject(putRequest.error);
+                        });
+                        
+                        success++;
+                        
+                    } catch (error) {
+                        log(`❌ Error en tarea "${task.data?.title}": ${error.message}`, 'error');
+                        failed++;
+                    }
+                }
+                
+                log(`\n📊 RESULTADO FINAL:`);
+                log(`✅ Tareas sincronizadas: ${success}`, 'success');
+                log(`❌ Tareas fallidas: ${failed}`, 'error');
+                
+                updateStatus(`✅ ${success} sincronizadas | ❌ ${failed} fallidas`, 
+                    failed === 0 ? 'success' : 'error');
+                
+                alert(`✅ Sincronización completa!\n\n${success} tareas guardadas en el servidor\n${failed} fallidas`);
+                
+                // Recargar lista
+                await loadTasks();
+                
+                // Si todas se sincronizaron, ofrecer ir a la app
+                if (failed === 0 && success > 0) {
+                    if (confirm('¿Ir a la app para ver tus tareas?')) {
+                        window.location.href = '/';
+                    }
+                }
+                
+            } catch (error) {
+                log(`❌ Error fatal: ${error.message}`, 'error');
+                updateStatus('❌ Error en la sincronización', 'error');
+            } finally {
+                btnSync.disabled = false;
+                btnSync.textContent = '✅ SINCRONIZAR TODAS AHORA';
+            }
+        }
+
+        async function exportTasks() {
+            if (allTasks.length === 0) {
+                alert('No hay tareas para exportar');
+                return;
+            }
+            
+            const backup = {
+                timestamp: new Date().toISOString(),
+                totalTasks: allTasks.length,
+                tasks: allTasks.map(t => ({
+                    title: t.data?.title,
+                    type: t.data?.type,
+                    priority: t.data?.priority,
+                    location: t.data?.location,
+                    description: t.data?.description,
+                    assignedTo: t.data?.assignedTo,
+                    createdAt: new Date(t.timestamp).toISOString(),
+                    status: t.status
+                }))
+            };
+            
+            const json = JSON.stringify(backup, null, 2);
+            const blob = new Blob([json], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `tareas-backup-${Date.now()}.json`;
+            a.click();
+            
+            log('💾 Backup exportado correctamente', 'success');
+            alert('✅ Backup descargado');
+        }
+
+        async function clearTasks() {
+            const synced = allTasks.filter(t => t.status === 'completed');
+            
+            if (synced.length === 0) {
+                alert('No hay tareas sincronizadas para limpiar');
+                return;
+            }
+            
+            if (!confirm(`¿Eliminar ${synced.length} tareas ya sincronizadas?`)) {
+                return;
+            }
+            
+            try {
+                const db = await openDB();
+                const tx = db.transaction('pending-operations', 'readwrite');
+                const store = tx.objectStore('pending-operations');
+                
+                for (const task of synced) {
+                    const deleteRequest = store.delete(task.id);
+                    await new Promise((resolve, reject) => {
+                        deleteRequest.onsuccess = () => resolve();
+                        deleteRequest.onerror = () => reject(deleteRequest.error);
+                    });
+                }
+                
+                log(`🗑️ ${synced.length} tareas limpiadas`, 'success');
+                alert('✅ Tareas sincronizadas eliminadas');
+                
+                await loadTasks();
+                
+            } catch (error) {
+                log(`❌ Error limpiando: ${error.message}`, 'error');
+            }
+        }
+
+        // Cargar automáticamente al abrir
+        window.addEventListener('load', () => {
+            log('🚀 Página de rescate iniciada');
+            loadTasks();
+        });
+    </script>
+</body>
+</html>

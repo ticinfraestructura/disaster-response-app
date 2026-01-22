@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Generador de Iconos PWA</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    canvas {
+      border: 1px solid #ccc;
+      margin: 10px;
+    }
+    button {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+      margin: 10px 5px;
+    }
+    button:hover {
+      background: #2563eb;
+    }
+    .icon-preview {
+      display: flex;
+      gap: 20px;
+      margin: 20px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎨 Generador de Iconos PWA</h1>
+  <p>Genera iconos en diferentes tamaños para tu Progressive Web App</p>
+  
+  <div class="icon-preview">
+    <div>
+      <h3>192x192</h3>
+      <canvas id="canvas192" width="192" height="192"></canvas>
+      <br>
+      <button onclick="downloadIcon(192)">Descargar 192x192</button>
+    </div>
+    <div>
+      <h3>512x512</h3>
+      <canvas id="canvas512" width="512" height="512"></canvas>
+      <br>
+      <button onclick="downloadIcon(512)">Descargar 512x512</button>
+    </div>
+  </div>
+
+  <script>
+    function drawIcon(canvas, size) {
+      const ctx = canvas.getContext('2d');
+      
+      // Fondo con gradiente
+      const gradient = ctx.createLinearGradient(0, 0, 0, size);
+      gradient.addColorStop(0, '#3b82f6');
+      gradient.addColorStop(1, '#2563eb');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, size, size);
+      
+      // Círculo exterior blanco
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = size * 0.08;
+      ctx.beginPath();
+      ctx.arc(size/2, size * 0.35, size * 0.18, 0, Math.PI * 2);
+      ctx.stroke();
+      
+      // Punto central
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(size/2, size * 0.35, size * 0.08, 0, Math.PI * 2);
+      ctx.fill();
+      
+      // Línea vertical
+      ctx.fillRect(size * 0.46, size * 0.5, size * 0.08, size * 0.25);
+      
+      // Rectángulo inferior (ambulancia/emergencia)
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(size * 0.25, size * 0.75, size * 0.5, size * 0.15);
+      
+      // Cruz roja (símbolo médico)
+      ctx.fillStyle = '#ef4444';
+      // Horizontal
+      ctx.fillRect(size * 0.35, size * 0.8, size * 0.3, size * 0.05);
+      // Vertical
+      ctx.fillRect(size * 0.475, size * 0.755, size * 0.05, size * 0.14);
+      
+      // Texto "911" o símbolo de emergencia
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = `bold ${size * 0.12}px Arial`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('⚡', size/2, size * 0.35);
+    }
+    
+    function downloadIcon(size) {
+      const canvas = document.getElementById(`canvas${size}`);
+      const link = document.createElement('a');
+      link.download = `pwa-${size}x${size}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+    
+    // Dibujar iconos al cargar
+    window.onload = () => {
+      drawIcon(document.getElementById('canvas192'), 192);
+      drawIcon(document.getElementById('canvas512'), 512);
+    };
+  </script>
+</body>
+</html>
